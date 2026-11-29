@@ -7,3 +7,15 @@ Thumbs.db
 desktop.ini
 *.tmp
 ~$*
+
+# 隐私凭据、密钥与临时产物（同步脚本会二次拦截，避免误传）
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.log
+*secret*
+*credential*
+node_modules/
