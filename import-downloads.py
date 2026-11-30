@@ -1,0 +1,97 @@
+"""Copy recognized course downloads into the archive intake. Python 3.11+, standard library."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+import tempfile
+from urllib.parse import unquote
+from zipfile import BadZipFile, ZipFile
+
+ROOT = Path(__file__).resolve().parent
+ALIASES = {
+    'coa': r'计算机组成原理|计组|(?<![a-z0-9])coa(?![a-z0-9])',
+    'discrete-math': r'离散数学|离散数学教程|(?<![a-z0-9])discrete[-_ ]math(?:ematics)?(?![a-z0-9])',
+    'data-structures': r'数据结构|(?<![a-z0-9])data[-_ ]structures?(?![a-z0-9])',
+}
+TYPES = {'.md','.zip','.pdf','.ppt','.pptx','.doc','.docx','.txt','.m4a','.mp3','.wav'}
+
+def downloads():
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+            r'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders') as key:
+        try:
+            value = winreg.QueryValueEx(key,'{374DE290-123F-4565-9164-39C4925E467B}')[0]
+        except FileNotFoundError:
+            return Path.home()/'Downloads'
+    return Path(os.path.expandvars(value))
+
+def identifying_lines(raw):
+    text = raw.decode('utf-8-sig',errors='replace')
+    return '\n'.join(line for line in text.splitlines()[:35] if re.match(
+        r'^\s*(?:#\s+|course_id\s*:|title\s*:|[-* ]*课程[：:])',line,re.I))
+
+def classify(path):
+    clues = [unquote(path.name)]
+    if path.suffix.lower() in ('.md','.txt'):
+        with path.open('rb') as f:clues.append(identifying_lines(f.read(8192)))
+    elif path.suffix.lower()=='.zip':
+        with ZipFile(path) as z:
+            for member in z.infolist():
+                clues.append(unquote(member.filename))
+                if member.filename.lower().endswith('.md') and len(clues)<200 and member.file_size<=1024*1024:
+                    with z.open(member) as f:clues.append(identifying_lines(f.read(8192)))
+    text='\n'.join(clues)
+    return [course for course,pattern in ALIASES.items() if re.search(pattern,text,re.I)]
+
+def digest(path):
+    with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+
+def collect(source,root,db,preview=False):
+    if not source.is_dir():raise ValueError('下载目录不存在：'+str(source))
+    count=0
+    for p in sorted(source.iterdir()):
+        if not p.is_file() or p.is_symlink() or p.name.startswith(('~$','.')) or p.suffix.lower() not in TYPES:continue
+        try:
+            before=p.stat()
+            matches=classify(p)
+            if not matches:continue
+            if len(matches)!=1:
+                print('涉及多科，保留在下载区：',p.name);continue
+            course=matches[0];h=digest(p)
+            if db.execute('select 1 from seen where course=? and hash=?',(course,h)).fetchone():continue
+            if preview:
+                print(course,p.name);count+=1;continue
+            folder=root/'inbox'/course;folder.mkdir(parents=True,exist_ok=True)
+            dest=folder/p.name
+            if dest.exists() and digest(dest)!=h:
+                dest=folder/(p.stem[:150]+'--'+h[:16]+p.suffix)
+            if not dest.exists():
+                with tempfile.NamedTemporaryFile(dir=folder,delete=False,suffix='.part') as tmp:
+                    stage=Path(tmp.name)
+                try:
+                    shutil.copyfile(p,stage)
+                    if digest(stage)!=h or before.st_mtime_ns!=p.stat().st_mtime_ns:
+                        raise ValueError('下载仍在变化')
+                    os.link(stage,dest)
+                finally:stage.unlink(missing_ok=True)
+            if digest(dest)!=h:raise ValueError('目标冲突，请人工核对')
+            with db:db.execute('insert or ignore into seen values(?,?)',(course,h))
+            print('已接收：',dest.relative_to(root));count+=1
+        except (OSError,ValueError,BadZipFile,RuntimeError) as exc:print('已跳过：',p.name,str(exc))
+    return count
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source',type=Path)
+    parser.add_argument('--preview',action='store_true')
+    args=parser.parse_args()
+    base=Path(os.environ['LOCALAPPDATA'])/'AI-Learning'
+    base.mkdir(parents=True,exist_ok=True)
+    name=hashlib.sha256(os.fsencode(str(ROOT))).hexdigest()[:16]
+    with sqlite3.connect(base/(name+'.sqlite3')) as db:
+        db.execute('create table if not exists seen(course text,hash text,primary key(course,hash))')
+        print('本次匹配的新增文件数：',collect(args.source or downloads(),ROOT,db,args.preview))
+if __name__=='__main__':main()
