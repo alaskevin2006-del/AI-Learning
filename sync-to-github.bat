@@ -231,8 +231,8 @@ set "STAGE=7/8 Change scope"
 echo [7/8] Working tree changes BEFORE staging:
 git -c core.quotepath=false status --short --untracked-files=all
 git -c core.quotepath=false status --short --untracked-files=all > "%LISTFILE%" 2>nul
-findstr /b /c:" D" /c:"D" "%LISTFILE%" >nul 2>nul
-if not errorlevel 1 (
+git diff --quiet --diff-filter=D --
+if errorlevel 1 (
   set "REASON=Deletion detected in the change set - this script never stages deletions automatically"
   set "FIX=Review with git status. Restore the files or stage deletions intentionally yourself, then run again. git add -A was NOT executed."
   set "ERRCODE=2"

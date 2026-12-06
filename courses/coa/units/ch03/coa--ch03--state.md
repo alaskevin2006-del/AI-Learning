@@ -5,26 +5,26 @@ type: state
 course_id: coa
 title: 当前进度
 unit_id: ch03
-updated_at: '2026-11-30'
+updated_at: '2026-12-04'
 map_revision: 1
 ---
 # 当前进度
 
-按地图从 M01 开始；M03/M04 有第一章提前讲授证据，先诊断相应知识点。
+从 M02 补码定点加减法与溢出诊断续学。已讲授并开始诊断；逐知识点结果尚未单独结算。M01 章末复验解码、移位边界与线路。见 coa--s20261130-83583a--settlement。
 
 “—”为逐次作答日期未核实。untested 表示尚无整项目标通过的有效证据，局部正确见备注及问题索引。
 
 |知识点|目标|范围|讲授|最近有效验收|验收日期|复验|证据与限制|
 |---|---|---|---|---|---|---|---|
-|coa--ch03--m01--k001|移位的数学意义：二进制数值左移一位相当于乘以 2，右移一位相当于除以 2；前提是小数点位置固定，且没有因移位丢失有效位。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
-|coa--ch03--m01--k002|算术移位针对有符号机器数：符号位保持不动，只移动数值位。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
-|coa--ch03--m01--k003|移位后出现空位，必须按编码方式填补，不能简单地认为所有情况都补 0。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
-|coa--ch03--m01--k004|正数的原码、反码、补码相同，移位空位补 0。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
-|coa--ch03--m01--k005|负数原码：左、右移空位均补 0。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
-|coa--ch03--m01--k006|负数反码：左、右移空位均补 1。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
-|coa--ch03--m01--k007|负数补码：左移空位补 0，右移空位补 1。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
-|coa--ch03--m01--k008|逻辑移位与算术移位的区别：逻辑移位将所有位作为整体移动；算术移位需要保留符号位并维持有符号数的数值意义。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
-|coa--ch03--m01--k009|算术移位的硬件实现。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
+|coa--ch03--m01--k001|移位的数学意义：二进制数值左移一位相当于乘以 2，右移一位相当于除以 2；前提是小数点位置固定，且没有因移位丢失有效位。|required|taught|independent|2026-12-02|due|coa--ch03--m01--s20261130-83583a--dialogue#d002 位权推导独立正确；右移精度/溢出另复验|
+|coa--ch03--m01--k002|算术移位针对有符号机器数：符号位保持不动，只移动数值位。|required|taught|prompted|2026-12-04|due|coa--ch03--m01--s20261130-83583a--recall#r001 两种右移描述可联结，符号位概念仍不稳|
+|coa--ch03--m01--k003|移位后出现空位，必须按编码方式填补，不能简单地认为所有情况都补 0。|required|taught|independent|2026-12-04|not-due|coa--ch03--m01--s20261130-83583a--recall#r001 按码制填补规则及理由|
+|coa--ch03--m01--k004|正数的原码、反码、补码相同，移位空位补 0。|required|taught|independent|2026-12-04|not-due|coa--ch03--m01--s20261130-83583a--recall#r001 正数规则正确|
+|coa--ch03--m01--k005|负数原码：左、右移空位均补 0。|required|taught|independent|2026-12-04|not-due|coa--ch03--m01--s20261130-83583a--recall#r001 原码规则及绝对值依据|
+|coa--ch03--m01--k006|负数反码：左、右移空位均补 1。|required|taught|independent|2026-12-04|not-due|coa--ch03--m01--s20261130-83583a--recall#r001 反码与原码关系|
+|coa--ch03--m01--k007|负数补码：左移空位补 0，右移空位补 1。|required|taught|independent|2026-12-04|due|coa--ch03--m01--s20261130-83583a--dialogue#d005 左移同余、右移补偿原理独立通过，见 recall#r001；解码和边界失败|
+|coa--ch03--m01--k008|逻辑移位与算术移位的区别：逻辑移位将所有位作为整体移动；算术移位需要保留符号位并维持有符号数的数值意义。|required|taught|prompted|2026-12-04|due|coa--ch03--m01--s20261130-83583a--dialogue#d005 位串正确；定义仍不稳，见 recall#r001|
+|coa--ch03--m01--k009|算术移位的硬件实现。|required|taught|failed|2026-12-04|due|coa--ch03--m01--s20261130-83583a--dialogue#d003 明确不能回答线路；d005 未作答，不产生新失败|
 |coa--ch03--m02--k001|原码直接做加减法，需要根据符号判断运算类型；原码存在正零、负零。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
 |coa--ch03--m02--k002|反码仍存在正零、负零，电路实现也不够简洁。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
 |coa--ch03--m02--k003|补码将减法转换为加法，符号位参与运算。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|

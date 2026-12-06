@@ -19,3 +19,9 @@ desktop.ini
 *secret*
 *credential*
 node_modules/
+
+# 导入和渲染时的临时文件
+.pending-*/
+.review.lock
+*.part
+__pycache__/

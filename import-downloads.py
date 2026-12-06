@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import sqlite3
+from contextlib import closing
 import tempfile
 from urllib.parse import unquote
 from zipfile import BadZipFile, ZipFile
@@ -19,6 +20,8 @@ ALIASES = {
 TYPES = {'.md','.zip','.pdf','.ppt','.pptx','.doc','.docx','.txt','.m4a','.mp3','.wav'}
 
 def downloads():
+    if os.name != 'nt':
+        return Path.home()/'Downloads'
     import winreg
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
             r'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders') as key:
@@ -33,10 +36,17 @@ def identifying_lines(raw):
     return '\n'.join(line for line in text.splitlines()[:35] if re.match(
         r'^\s*(?:#\s+|course_id\s*:|title\s*:|[-* ]*课程[：:])',line,re.I))
 
-def classify(path):
+def classify(path,root=ROOT):
     clues = [unquote(path.name)]
+    if re.match(r'ai-learning-rules-', path.name, re.I):
+        return []
     if path.suffix.lower() in ('.md','.txt'):
         with path.open('rb') as f:clues.append(identifying_lines(f.read(8192)))
+    elif path.suffix.lower()=='.pdf' and path.with_suffix('.md').is_file():
+        if path.with_suffix('.md').is_symlink():
+            return []
+        with path.with_suffix('.md').open('rb') as f:
+            clues.append(identifying_lines(f.read(8192)))
     elif path.suffix.lower()=='.zip':
         with ZipFile(path) as z:
             for member in z.infolist():
@@ -44,7 +54,12 @@ def classify(path):
                 if member.filename.lower().endswith('.md') and len(clues)<200 and member.file_size<=1024*1024:
                     with z.open(member) as f:clues.append(identifying_lines(f.read(8192)))
     text='\n'.join(clues)
-    return [course for course,pattern in ALIASES.items() if re.search(pattern,text,re.I)]
+    matches = {course for course, pattern in ALIASES.items() if re.search(pattern, text, re.I)}
+    for index in (root/'courses').glob('*/*--index.md'):
+        slug = index.parent.name
+        if re.search(r'(?<![a-z0-9])'+re.escape(slug)+r'(?![a-z0-9])', text, re.I):
+            matches.add(slug)
+    return sorted(matches)
 
 def digest(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -56,7 +71,7 @@ def collect(source,root,db,preview=False):
         if not p.is_file() or p.is_symlink() or p.name.startswith(('~$','.')) or p.suffix.lower() not in TYPES:continue
         try:
             before=p.stat()
-            matches=classify(p)
+            matches=classify(p,root)
             if not matches:continue
             if len(matches)!=1:
                 print('涉及多科，保留在下载区：',p.name);continue
@@ -64,8 +79,11 @@ def collect(source,root,db,preview=False):
             if db.execute('select 1 from seen where course=? and hash=?',(course,h)).fetchone():continue
             if preview:
                 print(course,p.name);count+=1;continue
-            folder=root/'inbox'/course;folder.mkdir(parents=True,exist_ok=True)
-            dest=folder/p.name
+            session_zip = re.fullmatch(re.escape(course)+r'--s\d{8}-[a-f0-9]{6}--archive(?: \(\d+\))?\.zip', p.name)
+            folder = root/'inbox' if session_zip else root/'inbox'/course
+            folder.mkdir(parents=True,exist_ok=True)
+            name = re.sub(r' \(\d+\)(?=\.zip$)', '', p.name) if session_zip else p.name
+            dest=folder/name
             if dest.exists() and digest(dest)!=h:
                 dest=folder/(p.stem[:150]+'--'+h[:16]+p.suffix)
             if not dest.exists():
@@ -88,10 +106,10 @@ def main():
     parser.add_argument('--source',type=Path)
     parser.add_argument('--preview',action='store_true')
     args=parser.parse_args()
-    base=Path(os.environ['LOCALAPPDATA'])/'AI-Learning'
+    base=Path(os.environ.get('LOCALAPPDATA', Path.home()/'.local'/'state'))/'AI-Learning'
     base.mkdir(parents=True,exist_ok=True)
     name=hashlib.sha256(os.fsencode(str(ROOT))).hexdigest()[:16]
-    with sqlite3.connect(base/(name+'.sqlite3')) as db:
+    with closing(sqlite3.connect(base/(name+'.sqlite3'))) as db:
         db.execute('create table if not exists seen(course text,hash text,primary key(course,hash))')
         print('本次匹配的新增文件数：',collect(args.source or downloads(),ROOT,db,args.preview))
 if __name__=='__main__':main()

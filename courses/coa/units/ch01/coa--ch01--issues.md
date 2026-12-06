@@ -5,7 +5,7 @@ type: issues
 course_id: coa
 title: 认知问题索引
 unit_id: ch01
-updated_at: '2026-11-30'
+updated_at: '2026-12-02'
 map_revision: 1
 ---
 # 认知问题索引
@@ -23,9 +23,9 @@ map_revision: 1
 |coa--ch01--m04--q002|coa--ch01--m04--k006|ACC 跟踪及代数变形（历史误解）|resolved|coa--ch01--m04--s20261120-d4bd61--cognition#co01-e09 · CO01-E09|coa--ch01--m04--s20261120-d4bd61--cognition#co01-e09 · CO01-E09|有需要时抽验|
 |coa--ch01--m06--q001|coa--ch01--m06--k003|MAR/MDR 与容量（历史误解）|resolved|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e10 · CO01-E10|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e10 · CO01-E10|有需要时抽验|
 |coa--ch01--m06--q002|coa--ch01--m06--k002|bit 与 Byte（历史误解）|resolved|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e11 · CO01-E11|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e11 · CO01-E11|有需要时抽验|
-|coa--ch01--m06--q003|coa--ch01--m06--k005|GHz、CPI、MIPS（历史误解）|awaiting-retest|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e12 · CO01-E12|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e12 · CO01-E12|核对所列问题并独立复验|
+|coa--ch01--m06--q003|coa--ch01--m06--k005|GHz、CPI、MIPS（历史误解）|resolved|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e12 · CO01-E12|coa--ch01--m06--s20261125-d5e0e6--cognition#q003|延迟抽验数量级和 MIPS 单位|
 |coa--ch01--m06--q004|coa--ch01--m06--k004|时钟周期与“基本动作”（历史误解）|awaiting-retest|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e13 · CO01-E13|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e13 · CO01-E13|核对所列问题并独立复验|
-|coa--ch01--m06--q005|coa--ch01--m06--k001|三种字长（历史误解）|awaiting-retest|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e14 · CO01-E14|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e14 · CO01-E14|核对所列问题并独立复验|
+|coa--ch01--m06--q005|coa--ch01--m06--k001|三种字长（历史误解）|awaiting-retest|coa--ch01--m06--s20261120-d4bd61--cognition#co01-e14 · CO01-E14|coa--ch01--m06--s20261125-d5e0e6--cognition#q005|三种字长完整定义及反例|
 |coa--ch01--m02--q001|coa--ch01--m02--k003|每次运行是否重编译（历史误解）|awaiting-retest|coa--ch01--m02--s20261120-d4bd61--cognition#co01-e15 · CO01-E15|coa--ch01--m02--s20261120-d4bd61--cognition#co01-e15 · CO01-E15|核对所列问题并独立复验|
 |coa--ch01--m04--q003|coa--ch01--m04--k005|六条基本指令（历史误解）|awaiting-retest|coa--ch01--m04--s20261120-d4bd61--cognition#co01-e16 · CO01-E16|coa--ch01--m04--s20261120-d4bd61--cognition#co01-e16 · CO01-E16|核对所列问题并独立复验|
 |coa--ch01--m03--q002|coa--ch01--m03--k003|CU/ALU 与整个功能部件（历史误解）|awaiting-retest|coa--ch01--m03--s20261120-d4bd61--cognition#co01-e17 · CO01-E17|coa--ch01--m03--s20261120-d4bd61--cognition#co01-e17 · CO01-E17|核对所列问题并独立复验|

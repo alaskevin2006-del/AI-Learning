@@ -21,3 +21,7 @@ title: 酶促生化反应计算机
 3. 锁存器申请书.pdf（CN112990462B，7页）
 4. 振荡器申请书.pdf（CN113805642B，6页）
 5. 异或门XOR电路设计.pptx（2页）
+
+## 阶段结算入口
+
+- [组会前阶段学习结算](sessions/s20261130-806982/biochemical-computing--s20261130-806982--settlement.md)
