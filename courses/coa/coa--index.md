@@ -39,3 +39,16 @@ title: 计算机组成原理
 - [第二章历史薄弱点专项复习结算](sessions/s20261204-424d57/coa--s20261204-424d57--settlement.md)
 
 [第三章个人知识结构与阶段复习](../../review/coa/03-运算方法与运算器-复习.md) · [同版 PDF](../../review/coa/03-运算方法与运算器-复习.pdf)
+
+## 2026-12-08 续学入口
+
+第三章从 M05 对阶后的双符号位尾数减法和右规继续；后续增量见 coa--s20261207-c8f42a--settlement。第三章复习源的双符号位示例应按 −32+16+4+2=−10 计算。
+
+第四章 M01–M08 主线已学，综合复习待做。见[第四章地图](units/ch04/coa--ch04--map.md)与[阶段复习 PDF](../../review/coa/04-存储器-复习.pdf)。候选问题和知识点按结算记录核验。
+
+- [M01 阶段收口及 M02 讲授检查点](sessions/s20261207-521af7/coa--s20261207-521af7--settlement.md)
+- [M02 主体收口及 M03 续学入口](sessions/s20261207-5e4e0c/coa--s20261207-5e4e0c--settlement.md)
+- [M03—M04 阶段收口及 Cache 入口](sessions/s20261207-baa5d9/coa--s20261207-baa5d9--settlement.md)
+- [M05—M08 阶段结算及第四章复习入口](sessions/s20261207-ec3a92/coa--s20261207-ec3a92--settlement.md)
+- [第三章 M02—M04 阶段结算](sessions/s20261204-61218f/coa--s20261204-61218f--settlement.md)
+- [第三章 M04 补救及 M05 续学阶段结算](sessions/s20261207-c8f42a/coa--s20261207-c8f42a--settlement.md)
