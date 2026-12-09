@@ -97,6 +97,27 @@ class LocalTrial(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'单独审核'):archive(self.root,[self.pack],True)
         self.assertNotEqual((self.root/name).read_bytes(),self.docs[name])
 
+    def test_course_alias_and_evidence_image(self):
+        identify=runpy.run_path(str(ROOT/'import-downloads.py'))['classify']
+        target=self.downloads/'dsa--ch01--map.md'
+        target.write_text('# 数据结构','utf8')
+        self.assertEqual(identify(target,ROOT),['dsa'])
+        (self.downloads/'计组笔记.md').write_text('手写证据 [原图](answer.webp)','utf8')
+        (self.downloads/'answer.webp').write_bytes(b'image fixture')
+        (self.downloads/'other.webp').write_bytes(b'unrelated')
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('create table seen(course text,hash text,primary key(course,hash))')
+            collect(self.downloads,self.root,db)
+        self.assertTrue((self.root/'inbox/coa/answer.webp').is_file())
+        self.assertFalse(list((self.root/'inbox').rglob('other.webp')))
+
+    def test_same_course_short_reference(self):
+        resolve=runpy.run_path(str(ROOT/'archive-learning.py'))['settlement_id']
+        expected=f'coa--{SID}--settlement'
+        for form in (SID,'coa--'+SID,expected):
+            self.assertEqual(resolve('coa',form),expected)
+        self.assertIsNone(resolve('dsa',expected))
+
     def test_wrong_path(self):
         key=next(iter(self.docs))
         self.docs['../'+key]=self.docs.pop(key)

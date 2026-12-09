@@ -71,3 +71,5 @@ map_revision: 1
 |coa--ch03--m06--k009|四位快速加法器：输入输出、先行进位电路和时间延迟。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
 |coa--ch03--m06--k010|十六位快速加法器：组内先行进位、组间先行进位及 74182。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
 |coa--ch03--m06--k011|三十二位快速加法器：多个快速加法器级联，注意组间进位连接方式。|required|unknown|untested|—|unknown|coa--ch03--map#source-37 尚无对应验收|
+
+2026-12-09 续学补充：[M06 先行进位检查点](../../../../checkpoints/coa/ch03/M06-先行进位-认知增量-04.md)。已有生成与传递关系的自主解释，下一入口为成组进位。初始进位与完整展开式仍需独立验证；上述 M05 及章末待复验项继续保留。

@@ -32,3 +32,5 @@
 本机依赖：下载接收使用 Python 3.11+ 标准库；证据预检使用 PyYAML；本地 PDF 渲染使用 Pandoc 和 Chrome/Edge（可通过 CHROME_PATH 指定），回归测试读取 PDF 使用 PyMuPDF。若已有经过实际审核的网页端同版 PDF，可由 Agent 核对后与源一起存放。
 
 [本次试行验收及限制](checks/rc2-results.md) · [历史规则与来源](history/rules/index.md)
+
+[2026-12-09 资料盘点、工具清单及完整性验收](checks/2026-12-09-inventory.md)

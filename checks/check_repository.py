@@ -37,7 +37,7 @@ def audit(root):
                 problems.append(f'{key}: 课程索引尚未收录，核对结算后更新入口')
         for field in ('amends','continues'):
             parent=meta.get(field)
-            if parent and parent not in docs and parent+'--settlement' not in docs:
+            if parent and archive['settlement_id'](meta['course_id'],parent) not in docs:
                 missing[parent].add(key)
         for target,anchor in archive['REF'].findall(body):
             if target not in docs:

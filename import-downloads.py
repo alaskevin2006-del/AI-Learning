@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 ALIASES = {
     'coa': r'计算机组成原理|计组|(?<![a-z0-9])coa(?![a-z0-9])',
     'discrete-math': r'离散数学|离散数学教程|(?<![a-z0-9])discrete[-_ ]math(?:ematics)?(?![a-z0-9])',
-    'data-structures': r'数据结构|(?<![a-z0-9])data[-_ ]structures?(?![a-z0-9])',
+    'dsa': r'数据结构|(?<![a-z0-9])dsa(?![a-z0-9])|(?<![a-z0-9])data[-_ ]structures?(?![a-z0-9])',
 }
 TYPES = {'.md','.zip','.pdf','.ppt','.pptx','.doc','.docx','.txt','.m4a','.mp3','.wav'}
 
@@ -64,19 +64,41 @@ def classify(path,root=ROOT):
 def digest(path):
     with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
+def referenced_images(source, root):
+    """Only collect same-directory images explicitly linked by recognized notes."""
+    owners = {}
+    for note in source.glob('*.md'):
+        if note.is_symlink() or not note.is_file():
+            continue
+        try:
+            courses = classify(note,root)
+            if not courses:
+                continue
+            body = note.read_text('utf-8-sig',errors='replace')
+        except OSError as exc:
+            print('无法读取附件来源：',note.name,exc)
+            continue
+        for name in re.findall(r'\]\(([^/\\\\:()\n]+\.(?:webp|png|jpe?g))\)',body,re.I):
+            owners.setdefault(name.casefold(),set()).update(courses)
+    return owners
+
+
 def collect(source,root,db,preview=False):
     if not source.is_dir():raise ValueError('下载目录不存在：'+str(source))
     count=0
+    owners = referenced_images(source,root)
     for p in sorted(source.iterdir()):
-        if not p.is_file() or p.is_symlink() or p.name.startswith(('~$','.')) or p.suffix.lower() not in TYPES:continue
+        linked = owners.get(p.name.casefold())
+        if not p.is_file() or p.is_symlink() or p.name.startswith(('~$','.')) or (not linked and p.suffix.lower() not in TYPES):continue
         try:
             before=p.stat()
-            matches=classify(p,root)
+            matches=sorted(linked) if linked else classify(p,root)
             if not matches:continue
             if len(matches)!=1:
                 print('涉及多科，保留在下载区：',p.name);continue
             course=matches[0];h=digest(p)
-            if db.execute('select 1 from seen where course=? and hash=?',(course,h)).fetchone():continue
+            previous_course = 'data-structures' if course=='dsa' else course
+            if db.execute('select 1 from seen where course in (?,?) and hash=?',(course,previous_course,h)).fetchone():continue
             if preview:
                 print(course,p.name);count+=1;continue
             session_zip = re.fullmatch(re.escape(course)+r'--s\d{8}-[a-f0-9]{6}--archive(?: \(\d+\))?\.zip', p.name)

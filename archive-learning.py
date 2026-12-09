@@ -14,6 +14,20 @@ SESSION = r's\d{8}-[a-f0-9]{6}'
 REF = re.compile(r'([a-z][a-z0-9-]*--(?:dialogue|recall|cognition|settlement|map))#([a-zA-Z0-9_-]+)')
 
 
+def settlement_id(course, value):
+    """Resolve same-course session shorthand without modifying historical evidence."""
+    if not isinstance(value, str):
+        return None
+    if re.fullmatch(SESSION, value):
+        value = course + '--' + value
+    pattern = re.escape(course) + '--' + SESSION
+    if re.fullmatch(pattern, value):
+        return value + '--settlement'
+    if re.fullmatch(pattern + '--settlement', value):
+        return value
+    return None
+
+
 def require(ok, message):
     if not ok:
         raise ValueError(message)
@@ -103,7 +117,7 @@ def evidence(root, entries, apply=False):
         for field in ('continues','amends'):
             parent=meta.get(field)
             if parent:
-                require(isinstance(parent,str) and (parent in catalog or parent+'--settlement' in catalog), f'找不到 {field}: {parent}')
+                require(settlement_id(c,parent) in catalog, f'找不到 {field}: {parent}')
         if meta['type']=='settlement' and re.search(r'\b(?:independent|failed|resolved)\b', body):
             require(REF.search(body), '结算给出了验收结果但没有可定位证据')
         for key,anchor in REF.findall(body):
