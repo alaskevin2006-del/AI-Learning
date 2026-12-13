@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import chapter_store as store
 
 ROOT = Path(__file__).resolve().parent
 
@@ -36,12 +37,23 @@ def render(source, destination, tmp):
 
 
 def publish(root, course, source, base=None, apply=False):
-    if not re.fullmatch(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*',course) or not (root/'courses'/course/(course+'--index.md')).is_file():
+    if not re.fullmatch(r'[a-z][a-z0-9]*(?:-[a-z0-9]+)*',course):
         raise ValueError('请使用已登记课程 ID')
     if source.suffix.lower()!='.md' or not source.stat().st_size:
         raise ValueError('需要非空的章节 Markdown')
-    directory=root/'review'/course
-    dest=directory/source.name
+    if course in store.COURSES and (root/store.COURSES[course]).is_dir():
+        name = source.stem.removesuffix('-复习')
+        directory = root/store.COURSES[course]/name
+        if not directory.is_dir() or source.name != name+'-复习.md':
+            raise ValueError('请用章目录名加 -复习.md，例如 03-运算方法与运算器-复习.md')
+        dest = store.document(directory,'复习')
+        if not dest.exists() and any(directory.glob('*-复习*pdf')):
+            raise ValueError('缺少正式旧源，请先确认已有 PDF 对应的源文件')
+    elif (root/'courses'/course/(course+'--index.md')).is_file():
+        directory=root/'review'/course
+        dest=directory/source.name
+    else:
+        raise ValueError('请使用已登记课程 ID')
     pdf=dest.with_suffix('.pdf')
     if not directory.resolve().is_relative_to(root.resolve()) or dest.is_symlink() or pdf.is_symlink():
         raise ValueError('复习材料目标路径异常')

@@ -14,6 +14,7 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parent
 ALIASES = {
     'coa': r'计算机组成原理|计组|(?<![a-z0-9])coa(?![a-z0-9])',
+    'biochemical-computing': r'酶促生化反应计算机|生化计算机|biochemical-computing',
     'discrete-math': r'离散数学|离散数学教程|(?<![a-z0-9])discrete[-_ ]math(?:ematics)?(?![a-z0-9])',
     'dsa': r'数据结构|(?<![a-z0-9])dsa(?![a-z0-9])|(?<![a-z0-9])data[-_ ]structures?(?![a-z0-9])',
 }
@@ -49,6 +50,12 @@ def classify(path,root=ROOT):
             clues.append(identifying_lines(f.read(8192)))
     elif path.suffix.lower()=='.zip':
         with ZipFile(path) as z:
+            # Account exports may include unrelated chats beside course attachments.
+            # Check the complete directory before using any member as a course clue.
+            if any(re.fullmatch(r'(?:chatgpt[-_])?conversations(?:[-_]?\d+)?\.json|chat\.html',
+                                item.filename.rsplit('/', 1)[-1], re.I)
+                   for item in z.infolist()):
+                return []
             for member in z.infolist():
                 clues.append(unquote(member.filename))
                 if member.filename.lower().endswith('.md') and len(clues)<200 and member.file_size<=1024*1024:
@@ -59,6 +66,12 @@ def classify(path,root=ROOT):
         slug = index.parent.name
         if re.search(r'(?<![a-z0-9])'+re.escape(slug)+r'(?![a-z0-9])', text, re.I):
             matches.add(slug)
+    for chapter in root.glob('*/*/'):
+        if not chapter.name[:2].isdigit() or not path.name.startswith(chapter.name+'-'):
+            continue
+        for slug, pattern in ALIASES.items():
+            if re.fullmatch(pattern, chapter.parent.name, re.I):
+                matches.add(slug)
     return sorted(matches)
 
 def digest(path):
